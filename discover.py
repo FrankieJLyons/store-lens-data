@@ -62,10 +62,11 @@ def inspect_github(since, locales, limit, quick=False):
     if quick:
         queries = queries[:2]
     for query, country in queries:
-        data = github("search/repositories", q=f"{query} in:readme size:>200 pushed:>={since} fork:false", per_page=100)
+        data = github("search/repositories", q=f"{query} in:readme size:>200 pushed:>={since} fork:false is:public", per_page=100)
         for repo in data["items"]:
             name = repo["full_name"]
-            if not SLUG.fullmatch(name) or name.lower() == "frankiejlyons/store-lens-data":
+            if (repo.get("private") is not False or not SLUG.fullmatch(name)
+                    or name.lower() == "frankiejlyons/store-lens-data"):
                 continue
             if name not in found:
                 found[name] = (repo, set())
@@ -82,7 +83,15 @@ def inspect_github(since, locales, limit, quick=False):
                 + bool(repo["license"]) + bool(re.search(r"data|scrap|archive|track", title, re.I)))
     print(f"Found {len(found)} repositories", flush=True)
     inspected = 0
-    for name in sorted(found, key=rank, reverse=True)[:limit]:
+    ranked = sorted(found, key=lambda n: (-rank(n), n))
+    # Keep the strongest matches each week and rotate the remaining slots
+    # through lower-ranked projects so the search doesn't repeat a fixed cutoff.
+    if len(ranked) > limit and not quick:
+        fixed = limit * 2 // 3
+        tail = ranked[fixed:]
+        first = (datetime.now(timezone.utc).date().toordinal() // 7 * (limit-fixed)) % len(tail)
+        ranked = ranked[:fixed] + tail[first:] + tail[:first]
+    for name in ranked[:limit]:
         repo = found[name][0]
         if not re.fullmatch(r"[a-zA-Z0-9_.-]+", repo["default_branch"]):
             continue
@@ -122,7 +131,8 @@ def catalog(host, since):
         for row in records:
             name = row.get("ref") or row.get("id")
             updated = (row.get("lastUpdated") or row.get("lastModified") or "")[:10]
-            if not isinstance(name, str) or not SLUG.fullmatch(name) or (updated and updated < since):
+            if (row.get("private") or row.get("isPrivate") or not isinstance(name, str)
+                    or not SLUG.fullmatch(name) or (updated and updated < since)):
                 continue
             title = name + " " + str(row.get("title", ""))
             if not (PRICE.search(title) and re.search(r"game|juego|playstation|ps[45]|\bpsn\b|videogam", title, re.I)):

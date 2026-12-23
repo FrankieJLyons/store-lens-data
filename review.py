@@ -421,11 +421,14 @@ def review(bundle, root, today):
         raise ValueError("Stale review")
     locales, currencies = config(root)
     results, groups = [], defaultdict(list)
+    seen = Counter()
     for skip in bundle["skipped"]:
         validate_source(skip)
         if not re.fullmatch(r"[a-z-]{1,60}",skip["reason"]):
             raise ValueError("Invalid status")
-        results.append({k: skip[k] for k in ("source","name","reason")})
+        seen[skip["source"],skip["name"],skip["reason"]] += 1
+    for (host,name,reason), occurrences in seen.items():
+        results.append(dict(source=host, name=name, reason=reason, occurrences=occurrences))
     count = 0
     for item in bundle["files"]:
         meta = checked_meta(item["meta"])
@@ -465,8 +468,17 @@ def review(bundle, root, today):
 def render(report):
     targets = report["targets"]
     added = sum(v["added"] for v in targets.values())
+    reviewed = len({(r["source"],r["name"]) for r in report["results"]})
+    reasons = {"no-file-license":"No qualifying data license for the selected files",
+               "no-supported-data-license":"Unsupported or missing dataset license",
+               "unconfirmed-store":"Could not confirm a PlayStation Store offer",
+               "existing-importer":"Already handled separately",
+               "no-supported-file":"No supported price file",
+               "insufficient-independent-matches":"Fewer than three independent price matches"}
     lines = ["# Automated archive review", "", report["date"]+" UTC", "",
+             f"Reviewed {reviewed} candidates for {len(targets)} storefronts.",
              f"{added:,} new dated prices across {sum(v['added']>0 for v in targets.values())} storefronts.",
+             "", "Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.",
              "", "## Storefronts", "", "| Country | Products in automatic imports | New dated prices |",
              "|---|---:|---:|"]
     for code, values in targets.items():
@@ -475,8 +487,9 @@ def render(report):
               "", "| Dataset | Country | Result | Confirmed products | New dates |", "|---|---|---|---:|---:|"]
     for row in report["results"]:
         name = row["name"]
+        reason = reasons.get(row["reason"], row["reason"].replace("-", " "))
         lines.append(f"| [{name}](https://{row['source']}/{name}) | {row.get('region','').upper()} | "
-                     f"{row['reason'].replace('-', ' ')} | {row.get('confirmations','')} | {row.get('added','')} |")
+                     f"{reason} | {row.get('confirmations','')} | {row.get('added','')} |")
     return "\n".join(lines)+"\n"
 
 
