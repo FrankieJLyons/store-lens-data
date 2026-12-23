@@ -4,9 +4,15 @@ https://github.com/Furkan5E/GamePrice-Index/blob/4bdceca8d5c0f4d37d1e31f77a93751
 Only observed digital PlayStation Store UK prices matched by product ID are included.
 The sample covers bestsellers on 46 dates from 5 November to 22 December 2026.
 
+Brazilian sale observations derived from DataGusIT/PSNStoreAnalytics by Gustavo Moreno Souza
+https://github.com/DataGusIT/PSNStoreAnalytics/tree/93de04ac8a2f3415bf87e75e70d6f37a44fd9920
+The project README identifies the MIT license. Only confirmed promotional
+prices from 9 January and 6 April 2026 are included. Estimates are excluded.
+
 MIT License
 
-Copyright (c) 2026
+GamePrice-Index copyright (c) 2026
+PSNStoreAnalytics by Gustavo Moreno Souza
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,3 +31,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Additional price observations under Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Pillao Juegos, https://pillaojuegos.com
+https://www.kaggle.com/datasets/pillao/video-game-prices-by-region-stores-vs-resellers
+
+Gocdkey.nl, https://gocdkey.nl
+https://github.com/Hatseflatsh/nl-game-prijzen-dataset/blob/2fdfbb3b68fac5547f6982ad1e41ed0d9bd25c87/console-retail-2026-12-01.csv
+
+Store Lens filtered these datasets to digital PlayStation Store offers,
+matched regional Sony products, removed duplicates and conflicts, and
+combined the observed dates with other sources to compute price averages.
