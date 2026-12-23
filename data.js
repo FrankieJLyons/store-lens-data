@@ -3,6 +3,22 @@
 globalThis.StoreLensData = (() => {
   const day = 86400000;
   const skuPattern = /^[A-Z0-9]{6}-[A-Z0-9]{9}_\d{2}-[A-Z0-9_]{16}$/;
+  // Limit decoded response bytes, including compressed or chunked replies.
+  async function boundedText(response, limit) {
+    if (!response.body) throw Error("Empty provider response.");
+    const reader = response.body.getReader(), decoder = new TextDecoder("utf-8", { fatal: true });
+    let remaining = limit, text = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return text + decoder.decode();
+      remaining -= value.byteLength;
+      if (remaining < 0) {
+        await reader.cancel();
+        throw Error("Provider response is too large.");
+      }
+      text += decoder.decode(value, {stream:true});
+    }
+  }
   // Some item URLs kept the original title after the game was renamed.
   // Aliases only locate a page. The listing must still match below.
   const aliases = new Map([
@@ -153,5 +169,5 @@ globalThis.StoreLensData = (() => {
     return result;
   }
 
-  return { candidates, parse, skuPattern, summarize, chart };
+  return { candidates, parse, skuPattern, summarize, chart, boundedText };
 })();

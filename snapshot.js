@@ -65,5 +65,19 @@ globalThis.StoreLensSnapshot = (() => {
     return rows;
   }
 
-  return { regions, pack, unpack, maxBytes, format };
+  // The automatic channel has its own deliberately smaller wire format.
+  // No titles, URLs, scores, amounts, dates or browser identifiers.
+  const hintFormat = "store-lens-hints-1";
+  function hints(records) {
+    const unique = new Map();
+    for (const { key, value } of records) {
+      const region = key.slice(0, 2), sku = value.sku;
+      if (typeof sku !== "string" || !skuPattern.test(sku) || !Object.hasOwn(regions, region)
+        || regions[region] !== value.currency || value.source || value.stale || value.status !== "ok") continue;
+      unique.set(region + ":" + sku, { region, sku });
+    }
+    const games = [...unique].sort(([a],[b]) => a.localeCompare(b)).map(([, row]) => row);
+    return { format: hintFormat, games };
+  }
+  return { regions, pack, unpack, maxBytes, format, hints, hintFormat, skuPattern };
 })();
