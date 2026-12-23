@@ -72,3 +72,284 @@ https://github.com/Hatseflatsh/nl-game-prijzen-dataset/blob/2fdfbb3b68fac5547f69
 Store Lens filtered these datasets to digital PlayStation Store offers,
 matched regional Sony products, removed duplicates and conflicts, and
 combined the observed dates with other sources to compute price averages.
+
+Store Lens automatically imported public PlayStation Store price observations.
+Only dated regional prices were retained. Products were matched to Sony IDs,
+duplicates and conflicting offers removed, and observations combined into averages.
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+CC0 1.0    https://creativecommons.org/publicdomain/zero/1.0/
+
+AT — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+AT — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+AU — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+62f469cf0166dd89ddab7ac1617a659b5e0a1e25733ce2d5bc1242bc5157d6f8
+
+AU — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+AU — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+BE — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+BE — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+CA — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+62f469cf0166dd89ddab7ac1617a659b5e0a1e25733ce2d5bc1242bc5157d6f8
+
+CA — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+CA — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+CH — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+CH — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+CY — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+CY — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+CZ — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+CZ — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+DK — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+DK — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+FI — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+FI — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+GR — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+GR — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+HR — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+HR — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+IE — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+IE — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+JP — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+62f469cf0166dd89ddab7ac1617a659b5e0a1e25733ce2d5bc1242bc5157d6f8
+
+JP — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+JP — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+LU — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+LU — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+MT — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+MT — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+MX — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+MX — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+MY — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+MY — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+NO — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+NO — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+NZ — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+NZ — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+PL — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+PL — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+SE — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+SE — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+SG — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+SG — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+SI — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+SI — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+SK — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+SK — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+TH — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+TH — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+ZA — Leonida Bay — CC BY 4.0
+https://leonidabay.com/en/open-data
+https://leonidabay.com/datos/precios.csv
+8c16986b326cdc6a6f25d90869b941f220e71ba1cdecfda4ea357fbd9e32e5eb
+
+ZA — Leonida Lab — CC BY 4.0
+https://leonidalab.com/data/price-index/
+https://leonidalab.com/data/gta6-price-index.csv
+691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99

@@ -72,6 +72,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh regional game data"
+          # A maintenance commit may land during the multi-hour chart run.
+          git fetch origin main
+          git rebase FETCH_HEAD
           git push origin HEAD:main
       - name: Report an interrupted source after saving progress
         if: steps.charts.outcome == 'failure' || steps.archives.outcome == 'failure'
