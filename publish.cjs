@@ -1,12 +1,11 @@
-// Run from the trusted default branch only. Forks supply data, never code.
+// Run from the trusted default branch only. The private inbox holds ciphertext only.
 const fs = require("node:fs");
 const { webcrypto } = require("node:crypto");
 const { subtle } = webcrypto;
 require("./snapshot.js");
 const { regions, pack, unpack, format } = StoreLensSnapshot;
-const upstream = "FrankieJLyons/store-lens-data";
-const file = "store-lens-contribution.json";
-const limit = 8 * 1024 * 1024;
+const inbox = "https://store-lens-collector.frankiejlyons.chatgpt.site/api/inbox";
+const limit = 480000;
 
 async function decrypt(text, recipient) {
   if (text.length > limit) throw Error("Oversized envelope.");
@@ -21,11 +20,11 @@ async function decrypt(text, recipient) {
 
 function collect(text, votes, now = Date.now()) {
   const values = unpack(text, now);
-  if (values.size > 20000) throw Error("Too many records.");
+  if (values.size > 1000) throw Error("Too many records.");
   for (const [key, record] of values) {
     const region = key.slice(0, 2);
     if (regions[region] !== record.currency) continue;
-    // Each fork supplies at most one observation per regional product.
+    // Each batch supplies at most one observation per regional product.
     let day = votes.get(key);
     if (day?.at > record.checkedAt) continue;
     if (!day || day.at < record.checkedAt) {
@@ -53,34 +52,25 @@ function decide(votes, previous = new Map(), now = Date.now()) {
 }
 
 async function* submissions() {
-  if (fs.existsSync(file) && fs.statSync(file).size <= limit) yield fs.readFileSync(file, "utf8");
-  for (let page = 1; page <= 50; page++) {
-    const response = await fetch("https://api.github.com/repos/" + upstream + "/forks?per_page=100&page=" + page, {
-      headers: { authorization: "Bearer " + process.env.GH_TOKEN }, redirect: "error", signal: AbortSignal.timeout(20000),
+  const credential = process.env.COLLECTOR_READER;
+  if (!credential) throw Error("The inbox reader credential is missing.");
+  let after = 0;
+  // At most 3,000 batches in the rolling two-day window, eight per request.
+  for (let page = 0; page < 400; page++) {
+    const response = await fetch(inbox + "?after=" + after, {
+      headers: { authorization: "Bearer " + credential }, redirect: "error", signal: AbortSignal.timeout(30000),
     });
-    if (!response.ok) throw Error("Could not list forks. HTTP " + response.status);
-    const forks = await response.json();
-    for (const fork of forks) {
-      if (!/^[a-z0-9-]+\/store-lens-data$/i.test(fork.full_name) || fork.private || fork.archived) continue;
-      try {
-        const url = "https://raw.githubusercontent.com/" + fork.full_name + "/main/" + file;
-        const response = await fetch(url, { redirect: "error", credentials: "omit", signal: AbortSignal.timeout(12000) });
-        if (!response.ok) { await response.body?.cancel(); continue; }
-        const chunks = [];
-        let size = 0;
-        for await (const chunk of response.body) {
-          size += chunk.length;
-          if (size > limit) throw Error("Oversized envelope.");
-          chunks.push(chunk);
-        }
-        yield Buffer.concat(chunks).toString("utf8");
-      } catch {
-        console.warn("Skipped an unavailable or oversized submission.");
-      }
+    if (!response.ok) throw Error("Could not read the inbox. HTTP " + response.status);
+    const { items } = await response.json();
+    if (!Array.isArray(items) || items.length > 8) throw Error("Invalid inbox page.");
+    for (const { id, envelope } of items) {
+      if (!Number.isSafeInteger(id) || id <= after) throw Error("Invalid inbox cursor.");
+      after = id;
+      yield envelope;
     }
-    if (forks.length < 100) return;
+    if (items.length < 8) return;
   }
-  throw Error("Fork count exceeds the configured limit.");
+  throw Error("Inbox page limit exceeded.");
 }
 
 async function main() {
