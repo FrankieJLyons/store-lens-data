@@ -4,18 +4,19 @@ import io
 import json
 from pathlib import PurePosixPath
 import re
-import time
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 import zipfile
 
 from discover import HEADERS, SLUG
+from limits import budget
 
 KAGGLE = "www.kaggle.com/datasets"
 HUB = "huggingface.co/datasets"
 GITHUB = "github.com"
-HOSTS = {KAGGLE, HUB, GITHUB}
+DOI = "doi.org"
+HOSTS = {KAGGLE, HUB, GITHUB, DOI}
 SQLITE = {".sqlite", ".sqlite3", ".db"}
 TYPES = {".csv", ".tsv", ".json", ".jsonl", ".ndjson"} | SQLITE
 LIMIT = 16_000_000
@@ -25,10 +26,14 @@ LICENSES = {
     "cc-by-4.0": "CC-BY-4.0", "attribution 4.0 international (cc by 4.0)": "CC-BY-4.0",
 }
 KNOWN = {"pillao/video-game-prices-by-region-stores-vs-resellers",
+         "10.5281/zenodo.25168056", "10.5281/zenodo.24730734", "10.5281/zenodo.24137895",
          "gocdkeynl/dutch-video-game-prices-2026-ps5switchxboxpc",
          "gocdkey-nl/dutch-video-game-prices-nl", "furkan5e/gameprice-index", "datagusit/psnstoreanalytics"}
 # Only fixed data hosts and their delivery services may receive anonymous downloads.
 DOMAINS = {"www.kaggle.com", "api.kaggle.com", "storage.googleapis.com", "raw.githubusercontent.com",
+           "zenodo.org","api.figshare.com","ndownloader.figshare.com","figshare.com",
+           "figshare-production-eu.s3-eu-west-1.amazonaws.com","s3-eu-west-1.amazonaws.com",
+           "www.honestlyranked.com","leonidabay.com","leonidalab.com","store.playstation.com",
            "huggingface.co", "cdn-lfs.huggingface.co", "cdn-lfs.hf.co", "cas-bridge.xethub.hf.co"}
 
 
@@ -64,9 +69,12 @@ class Reader:
         if self.requests >= 70 or self.remaining < limit:
             raise Skip("download-budget")
         self.requests += 1
-        time.sleep(2)
+        group = budget.start(url,6 if host == "store.playstation.com" else 3)
         try:
             with self.opener.open(Request(url, headers=HEADERS), timeout=18) as response:
+                budget.observe(group,response.status,response.headers)
+                if host == "store.playstation.com" and response.geturl() != url:
+                    raise Skip("redirect-blocked")
                 if int(response.headers.get("Content-Length", 0)) > limit:
                     raise Skip("size-limit")
                 data = response.read(limit + 1)
@@ -75,6 +83,7 @@ class Reader:
                     raise Skip("size-limit")
                 return data
         except HTTPError as error:
+            budget.observe(group,error.code,error.headers)
             if error.code in (403, 429, 503):
                 self.paused.add(host)
             raise
@@ -208,7 +217,45 @@ def snapshots(candidate, read):
     host = candidate["source"]
     if host != GITHUB:
         license_id(candidate.get("license"))
-    loaders = {GITHUB: github_data, HUB: hub_data, KAGGLE: kaggle_data}
+    loaders = {GITHUB: github_data, HUB: hub_data, KAGGLE: kaggle_data, DOI: doi_data}
     for path, data, revision, tag, owner in loaders[host](candidate, read):
         yield dict(source=host, name=candidate["name"], path=path, revision=revision, license=tag,
                    author=owner, sha256=hashlib.sha256(data).hexdigest()), data
+
+
+def doi_data(candidate, read):
+    doi = candidate["name"]
+    zen = re.fullmatch(r"10\.5281/zenodo\.(\d+)",doi)
+    fig = re.fullmatch(r"10\.6084/m9\.figshare\.(\d+)\.v(\d+)",doi)
+    if zen:
+        revision = zen[1]
+        base = "https://zenodo.org/api/records/" + revision
+        info = json.loads(read(base))
+        meta = info["metadata"]
+        if str(info["id"]) != revision or info["doi"].lower()!=doi or meta["access_right"]!="open":
+            raise Skip("metadata-changed")
+        tag = license_id(meta["license"]["id"])
+        people = meta["creators"]
+        files = [(f["key"],int(f["size"]),base+"/files/"+quote(f["key"])+"/content") for f in info["files"]]
+    elif fig:
+        revision = fig[2]
+        base = f"https://api.figshare.com/v2/articles/{fig[1]}/versions/{revision}"
+        info = json.loads(read(base))
+        if (str(info["id"])!=fig[1] or str(info["version"])!=revision or info["doi"].lower()!=doi
+                or not info["is_public"] or info.get("is_embargoed")):
+            raise Skip("metadata-changed")
+        tag = {"https://creativecommons.org/licenses/by/4.0":"CC-BY-4.0",
+               "https://creativecommons.org/publicdomain/zero/1.0":"CC0-1.0"}.get(info["license"]["url"].rstrip("/"))
+        people = info["authors"]
+        files = [(f["name"],int(f["size"]),"https://ndownloader.figshare.com/files/"+str(int(f["id"])))
+                 for f in info["files"] if not f.get("is_link_only")]
+    else:
+        raise Skip("invalid-source")
+    if tag != license_id(candidate["license"]):
+        raise Skip("metadata-changed")
+    owner = credit(", ".join(p.get("name") or p["full_name"] for p in people))
+    for path,size,url in [f for f in files if safe_path(f[0]) and 0<f[1]<=LIMIT][:4]:
+        data = read(url, size)
+        if len(data) != size:
+            raise Skip("metadata-changed")
+        yield path, data, revision, tag, owner
