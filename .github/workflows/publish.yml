@@ -18,7 +18,7 @@ jobs:
   publish:
     if: github.repository == 'FrankieJLyons/store-lens-data' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Record public Store offers for one quarter of the regions
@@ -26,30 +26,36 @@ jobs:
         continue-on-error: true
         timeout-minutes: 23
         run: node daily.cjs
-      - name: Backfill up to 900 regional charts, resuming at the saved cursor
+      - name: Backfill regional prices with one paced worker
         if: github.event_name == 'schedule' || inputs.check_history
         id: charts
         continue-on-error: true
-        timeout-minutes: 55
+        timeout-minutes: 285
         run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            node backfill.cjs backfill 900
+            node backfill.cjs backfill --scheduled
           else
             node backfill.cjs backfill 35
           fi
       - name: Refresh up to 50 older public charts
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && steps.charts.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 5
         run: node seed.cjs --refresh
       - name: Validate encrypted contributions and refresh feeds
+        id: merge
         env:
           SUBMISSION_KEY: ${{ secrets.SUBMISSION_KEY }}
           COLLECTOR_READER: ${{ secrets.COLLECTOR_READER }}
         run: node publish.cjs
       - name: Publish changed snapshots
+        if: "!cancelled() && steps.charts.outcome != 'cancelled'"
         run: |
-          git add -- history/*.json backfill/*.json starter.json regions/*.json store-lens.json
+          # Keep the saved provider pause even if the inbox is unavailable.
+          git add -- history/*.json backfill/*.json starter.json
+          if [ "${{ steps.merge.outcome }}" = success ]; then
+            git add -- regions/*.json store-lens.json
+          fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

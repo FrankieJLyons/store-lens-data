@@ -60,21 +60,32 @@ function record(history, date, values) {
   return { region: history.region, dates, products };
 }
 
-function summarize(history, now = Date.now(), archive) {
+function summarize(history, now = Date.now(), archive, imported) {
   const { region, dates, products } = history;
   if (archive && archive.region !== region) throw Error("Unexpected archive country");
+  if (imported && (imported.region !== region || imported.currency !== regions[region])) {
+    throw Error("Unexpected import country or currency");
+  }
   const date = dates.at(-1), games = [], end = Math.floor(now/unit);
   const recent = date && Date.parse(date) <= now && now - Date.parse(date) <= 7*unit;
   const extra = archive?.products || {};
+  const supplemental = imported?.products || {};
+  const concepts = new Set(Object.values(extra).map(v => v.id));
   const calendar = dates.map(d => Date.parse(d) / unit);
-  for (const sku of new Set([...Object.keys(products), ...Object.keys(extra)])) {
+  for (const sku of new Set([...Object.keys(products), ...Object.keys(extra), ...Object.keys(supplemental)])) {
     const [sale, ...changes] = products[sku] || [null];
     const chart = extra[sku];
-    if (!chart && (!recent || changes.at(-1)?.[1] == null)) continue;
+    // A verified chart for a different edition owns its concept. Do not mix
+    // prices or introduce two competing mappings for the same Browse tile.
+    const candidate = supplemental[sku];
+    if (chart && candidate && candidate.id !== chart.id) throw Error("Inconsistent product identity");
+    const supplement = candidate && (chart || !concepts.has(candidate.id)) ? candidate : null;
+    if (!chart && !supplement && (!recent || changes.at(-1)?.[1] == null)) continue;
     const prices = new Map();
-    if (chart) {
+    for (const record of [supplement, chart]) {
+      if (!record) continue;
       let prev = -1;
-      for (const [start, count, price] of chart.runs) {
+      for (const [start, count, price] of record.runs) {
         if (!Number.isInteger(start) || start <= prev || !Number.isInteger(count) || count < 1 ||
           count > 365 || !Number.isFinite(price) || price < 0 || price > 1e9) throw Error("Invalid price range");
         prev = start + count - 1;
@@ -91,12 +102,15 @@ function summarize(history, now = Date.now(), archive) {
     }
     if (!prices.size) continue;
     const days = prices.size, sum = [...prices.values()].reduce((a,b)=>a+b,0);
-    const low = sale == null ? chart?.low ?? null : chart?.low == null ? sale : Math.min(sale,chart.low);
+    const lows = [sale, chart?.low, supplement?.low].filter(Number.isFinite);
+    const low = lows.length ? Math.min(...lows) : null;
     if (days < 2 && low == null) continue;
     const asOf = day(Math.max(...prices.keys())*unit);
-    games.push({ region, sku, date: chart ? day(now) : date, asOf, currency: regions[region],
-      platform: chart?.platform || (sku.includes("-PPSA") ? "ps5" : "ps4"),
-      average: days > 1 ? sum / days : null, days, low, concept: chart?.id });
+    const product = chart || supplement;
+    games.push({ region, sku, date: product ? day(now) : date, asOf, currency: regions[region],
+      platform: product?.platform || (sku.includes("-PPSA") ? "ps5" : "ps4"),
+      average: days > 1 ? sum / days : null, days, low, concept: product?.id,
+      imported: supplement ? true : undefined });
   }
   return { format, games };
 }
@@ -104,7 +118,9 @@ function summarize(history, now = Date.now(), archive) {
 function regionalHistory(file, directory, now = Date.now()) {
   const history = JSON.parse(fs.readFileSync(file, "utf8"));
   const archive = path.join(directory, path.basename(file));
-  return summarize(history, now, fs.existsSync(archive) ? JSON.parse(fs.readFileSync(archive,"utf8")) : undefined);
+  const supplement = path.join(directory, "..", "imports", path.basename(file));
+  const read = target => fs.existsSync(target) ? JSON.parse(fs.readFileSync(target,"utf8")) : undefined;
+  return summarize(history, now, read(archive), read(supplement));
 }
 
 async function scan(locale, directory) {
