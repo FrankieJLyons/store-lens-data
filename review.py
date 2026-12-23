@@ -1,4 +1,4 @@
-"""Weekly, deterministic review of new PS Store price archives."""
+"""Daily, deterministic review of new PS Store price archives."""
 import argparse
 from bisect import bisect_right
 from collections import Counter, defaultdict
@@ -18,8 +18,11 @@ import zipfile
 
 from archive_prices import EPOCH, PRODUCT, make_archive, money
 from archives import grid_for, save
-from datasets import (KAGGLE, LIMIT, SQLITE, Reader, Skip, credit, license_id, safe_path,
+import price_feeds
+from limits import budget, clean, Paused
+from datasets import (DOI, KAGGLE, KNOWN, LIMIT, SQLITE, Reader, Skip, credit, license_id, safe_path,
                       snapshots, validate_source)
+from discover import rotate
 
 ORIGIN = "Store Lens automated review"
 MAX_ROWS = 250_000
@@ -225,14 +228,24 @@ def config(root):
 
 def collect(report, root, today, loader=snapshots):
     locales, currencies = config(root)
+    budget.reset(report.get("limits",{}))
     read = Reader()
     bundle = dict(date=today.isoformat(), files=[], skipped=[])
+    if "limits" in report:
+        bundle["direct"] = price_feeds.collect(root, locales, currencies, read)
     total = 0
-    for candidate in report["candidates"][:300]:
+    candidates = report["candidates"][:300]
+    ready = [c["name"] for c in candidates if c["source"]==DOI and c["name"] not in KNOWN and
+             c.get("license") in {"cc-by-4.0","cc0-1.0"}]
+    today_dois = rotate(ready,2,today)
+    for candidate in candidates:
         validate_source(candidate)
         source = {key: candidate[key] for key in ("source", "name")}
         def reject(reason):
             bundle["skipped"].append(dict(**source, reason=reason))
+        if candidate["name"] in ready and candidate["name"] not in today_dois:
+            reject("queued-for-rotation")
+            continue
         try:
             found = False
             for meta, raw in loader(candidate, read):
@@ -251,9 +264,12 @@ def collect(report, root, today, loader=snapshots):
                 reject("no-supported-file")
         except Skip as error:
             reject(str(error))
+        except Paused:
+            reject("provider-paused")
         except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError,
                 RecursionError, zipfile.BadZipFile, subprocess.SubprocessError):
             reject("source-unavailable")
+    bundle["limits"] = budget.state
     return bundle
 
 
@@ -325,7 +341,7 @@ class Reference:
 def checked_meta(raw):
     validate_source(raw)
     if (not safe_path(raw["path"]) or not re.fullmatch(r"[a-f0-9]{64}", raw["sha256"])
-            or not re.fullmatch(r"[1-9]\d{0,9}" if raw["source"] == KAGGLE else r"[a-f0-9]{40}", raw["revision"])):
+            or not re.fullmatch(r"[1-9]\d{0,11}" if raw["source"] in {KAGGLE,DOI} else r"[a-f0-9]{40}", raw["revision"])):
         raise ValueError("Invalid provenance")
     return dict(source=raw["source"], name=raw["name"], path=raw["path"], sha256=raw["sha256"],
                 revision=raw["revision"], author=credit(raw["author"]), license=license_id(raw["license"]))
@@ -355,7 +371,10 @@ def merge_region(root, region, reference, candidates, currency, today):
     eligible = []
     for audit, rows in candidates:
         try:
-            values, audit["confirmations"] = reference.check(rows)
+            if audit.get("direct"):
+                values = rows
+            else:
+                values, audit["confirmations"] = reference.check(rows)
             fresh = {}
             for key, price in values.items():
                 sku = key[0]
@@ -386,8 +405,9 @@ def merge_region(root, region, reference, candidates, currency, today):
             continue
         additions.update(new)
         audit.update(reason="accepted", added=len(new))
-        if audit["file"] not in credits:
-            credits.append(audit["file"])
+        for item in [audit["file"], *audit.get("corroboration",[])]:
+            if item not in credits:
+                credits.append(item)
     if not additions:
         return None
     records = ((sku,iso,value,None) for (sku,iso),value in {**previous, **additions}.items())
@@ -404,13 +424,21 @@ def notice(docs):
             "duplicates and conflicting offers removed, and observations combined into averages.",
             "CC BY 4.0  https://creativecommons.org/licenses/by/4.0/",
             "CC0 1.0    https://creativecommons.org/publicdomain/zero/1.0/"]
+    direct = {host:key for key,(host,*_) in price_feeds.FEEDS.items()}
     for region,doc in sorted(docs.items()):
         for entry in doc["sources"]:
+            key = direct.get(entry["source"])
+            if key:
+                m = price_feeds.metadata(key,entry["sha256"])
+                host,page,path,owner = price_feeds.FEEDS[key]
+                text.extend(["",region.upper()+" — "+owner+" — CC BY 4.0", "https://"+host+"/"+page,
+                             "https://"+host+"/"+path,m["sha256"]])
+                continue
             m = checked_meta(entry)
             url = f"https://{m['source']}/{m['name']}"
             if m["source"] == KAGGLE:
                 url += "/versions/" + m["revision"]
-            else:
+            elif m["source"] != DOI:
                 url += "/tree/" + m["revision"]
             text.extend(["",region.upper()+" — "+m["author"]+" — "+m["license"],url,m["path"],m["sha256"]])
     return "\n".join(text) + "\n"
@@ -447,10 +475,24 @@ def review(bundle, root, today):
             audit = dict(source=meta["source"], name=meta["name"], region=region, file=meta, rows=len(rows))
             results.append(audit)
             groups[region].append((audit, rows))
+    sample = bundle.get("direct",{})
+    if sample:
+        for region in locales:
+            groups.setdefault(region,[])
     plan = json.loads((root / "backfill/plan.json").read_text()) if groups else {}
     writes, docs, targets = {}, {}, {}
     for region,candidates in groups.items():
         ref = Reference(root, region, grid_for(plan,region))
+        for key, rows, confirmations in price_feeds.verified(region,locales[region],currencies[region],ref,sample,today):
+            def meta_for(name):
+                return price_feeds.metadata(name,sample["files"][name]["sha256"])
+            meta = meta_for(key)
+            audit = dict(source=meta["source"],name=meta["name"],region=region,file=meta,
+                         direct=True,confirmations=confirmations,rows=len(rows))
+            if key=="bay":
+                audit["corroboration"] = [meta_for("lab")]
+            results.append(audit)
+            candidates.append((audit, rows))
         doc = merge_region(root,region,ref,candidates,currencies[region],today)
         if doc:
             writes[region] = doc
@@ -462,7 +504,9 @@ def review(bundle, root, today):
             docs[region] = json.loads(path.read_text())
         targets[region] = dict(products=len(docs.get(region,{}).get("products",{})),
                                added=sum(r.get("added",0) for r in results if r.get("region") == region))
-    return dict(date=today.isoformat(), targets=targets, results=results), writes, notice(docs) if docs else None
+    sources = {key:len(sample["files"][key]["rows"]) if key in sample.get("files",{}) else None
+               for key in price_feeds.FEEDS} if sample else {}
+    return dict(date=today.isoformat(),targets=targets,results=results,feeds=sources), writes, notice(docs) if docs else None
 
 
 def render(report):
@@ -483,6 +527,13 @@ def render(report):
              "|---|---:|---:|"]
     for code, values in targets.items():
         lines.append(f"| {code.upper()} | {values['products']:,} | {values['added']:,} |")
+    if report.get("feeds"):
+        lines += ["","## Direct PlayStation price files","",
+                  "These counts precede product verification. Leonida Lab only confirms the standard edition list price. Its export contributes no observation date.",""]
+        for key,count in report["feeds"].items():
+            host,page,_,author = price_feeds.FEEDS[key]
+            label = f"{count} target rows" if count is not None else "unavailable or skipped"
+            lines.append(f"- [{author}](https://{host}/{page}) — {label}")
     lines += ["", "## Archive checks", "", "One file can have different outcomes in each country. The existing regional importers run independently.",
               "", "| Dataset | Country | Result | Confirmed products | New dates |", "|---|---|---|---:|---:|"]
     for row in report["results"]:
@@ -511,7 +562,9 @@ def main():
         return
     if args.bundle.stat().st_size > MAX_BUNDLE:
         raise ValueError("Bundle too large")
-    report,writes,credits = review(json.loads(args.bundle.read_text(),object_pairs_hook=unique), args.root, today)
+    data = json.loads(args.bundle.read_text(),object_pairs_hook=unique)
+    state = clean(data.get("limits",{}), time.time())
+    report,writes,credits = review(data, args.root, today)
     out = args.root / "reviews"
     out.mkdir(exist_ok=True)
     for region,doc in writes.items():
@@ -519,6 +572,7 @@ def main():
     if credits:
         (args.root / "imports/AUTOMATED.txt").write_text(credits)
     save(out/"latest.json",report)
+    save(out/"limits.json",state)
     (out/"README.md").write_text(render(report))
     print(sum(v["added"] for v in report["targets"].values()), "new verified prices in", len(writes), "regions")
 
