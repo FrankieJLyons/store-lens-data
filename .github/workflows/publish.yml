@@ -26,6 +26,10 @@ jobs:
     timeout-minutes: 345
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test contribution isolation with synthetic records
+        run: node --test tests/publisher.test.js
       - name: Check approved price archives
         if: github.event.schedule == '23 0 * * *' || inputs.refresh_archives
         id: archives
@@ -48,19 +52,21 @@ jobs:
           else
             node backfill.cjs backfill 35
           fi
-      - name: Refresh up to 50 older public charts
-        if: github.event_name == 'schedule' && steps.charts.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 5
-        run: node seed.cjs --refresh
-      - name: Validate encrypted contributions and refresh feeds
+      - name: Check suggested listings independently and refresh feeds
         id: merge
+        timeout-minutes: 20
+        shell: bash
         env:
           SUBMISSION_KEY: ${{ secrets.SUBMISSION_KEY }}
           COLLECTOR_READER: ${{ secrets.COLLECTOR_READER }}
-        run: node publish.cjs
+          REFRESH_CHARTS: ${{ github.event_name == 'schedule' && steps.charts.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          node publish.cjs --inbox | env -u SUBMISSION_KEY -u COLLECTOR_READER node publish.cjs --verify
       - name: Publish changed snapshots
-        if: "!cancelled() && steps.charts.outcome != 'cancelled'"
+        if: "!cancelled() && steps.charts.outcome != 'cancelled' && steps.merge.outcome != 'skipped'"
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Keep the saved provider pause even if the inbox is unavailable.
           git add -- history/*.json backfill/*.json starter.json
@@ -73,9 +79,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh regional game data"
           # A maintenance commit may land during the multi-hour chart run.
-          git fetch origin main
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch origin main
           git rebase FETCH_HEAD
-          git push origin HEAD:main
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
       - name: Report an interrupted source after saving progress
         if: steps.charts.outcome == 'failure' || steps.archives.outcome == 'failure'
         run: exit 1

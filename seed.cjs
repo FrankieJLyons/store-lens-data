@@ -38,7 +38,7 @@ async function fetchChart(slug, region, signalPause) {
   if (!/^[a-z0-9-]+$/.test(slug) || !Object.hasOwn(regions, region)) throw Error("Invalid listing");
   const url = origin + "/items/" + slug + "?country=" + region + "&platform=all";
   const response = await fetch(url, {
-    credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(18000),
+    credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(18000),
     headers: { "User-Agent": "StoreLens/1.6.1 (+https://github.com/FrankieJLyons/store-lens-data)" },
   });
   const pause = quotaPause(response.headers);
@@ -101,7 +101,7 @@ async function run(titles) {
 
 // Revisit only the curated public list. This never uses incoming reports as
 // URLs or lookup targets. Retain the last good date on a failure.
-async function refresh() {
+async function refresh(limit = 50) {
   const progress = "backfill/progress.json";
   const state = fs.existsSync(progress) && JSON.parse(fs.readFileSync(progress));
   if (state.retryAt > Date.now()) return;
@@ -116,7 +116,7 @@ async function refresh() {
   const items = new Map(list.map(g => [g.region + ":" + g.sku, g]));
   const due = list.filter(g => Date.now() - Date.parse(g.date) >= 3 * 86400000);
   due.sort((a, b) => a.date.localeCompare(b.date));
-  for (const { region, slug, sku } of due.slice(0, 50)) {
+  for (const { region, slug, sku } of due.slice(0, limit)) {
     await wait(3000);
     const game = await getGame(slug, slug, region, sku, pause).catch(error=>{
       pause(pauseUntil(error));
@@ -134,4 +134,4 @@ if (require.main === module) (process.argv[2] === "--refresh" ? refresh() : run(
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { getGame, save, fetchChart, quotaPause, pauseUntil };
+module.exports = { getGame, save, fetchChart, quotaPause, pauseUntil, refresh };
