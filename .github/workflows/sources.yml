@@ -1,6 +1,11 @@
-name: Find regional price archives
+name: Find and review regional price archives
 on:
   workflow_dispatch:
+    inputs:
+      quick:
+        description: Short live pipeline check without publishing
+        type: boolean
+        default: false
   schedule:
     - cron: "47 12 * * 3"
 permissions:
@@ -8,19 +13,78 @@ permissions:
 concurrency:
   group: archive-discovery
   cancel-in-progress: false
+
 jobs:
   search:
     if: github.repository == 'FrankieJLyons/store-lens-data' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 40
+    outputs:
+      status: ${{ steps.find.outcome }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Search GitHub, Kaggle and Hugging Face
+        id: find
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 discover.py --limit 110
-      - name: List candidates for review
-        if: always()
-        run: cat source-report/README.md >> "$GITHUB_STEP_SUMMARY"
+          QUICK: ${{ inputs.quick }}
+        run: |
+          if [ "$QUICK" = true ]; then
+            python3 -B discover.py --quick --limit 8
+          else
+            python3 -B discover.py --limit 110
+          fi
+      - name: Check licenses and extract only public price fields
+        run: |
+          python3 -B review.py collect
+          cat source-report/README.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: price-review
+          path: source-report/review.json
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    needs: search
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    concurrency:
+      group: publish
+      queue: max
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: price-review
+          path: source-report
+      - name: Match the current catalog and independently observed prices
+        run: |
+          python3 -B review.py apply
+          cat reviews/README.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$(git status --porcelain -- imports)" ]; then
+            node -e 'require("./publish.cjs").feeds(new Map())'
+          fi
+      - name: Publish verified imports, regional feeds and audit
+        if: ${{ !inputs.quick }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- imports/*.json reviews/latest.json reviews/README.md regions/*.json store-lens.json
+          if [ -f imports/AUTOMATED.txt ]; then git add -- imports/AUTOMATED.txt; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Review regional price archives and publish verified observations"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+      - name: Report partial discovery after preserving verified results
+        if: needs.search.outputs.status != 'success'
+        run: exit 1
