@@ -12,18 +12,27 @@ const { candidates, parse } = StoreLensData;
 const origin = "https://www.dekudeals.com";
 const file = path.join(process.cwd(), "starter.json");
 
-async function getGame(title, slug, region, sku) {
+async function fetchChart(slug, region) {
   if (!/^[a-z0-9-]+$/.test(slug) || !Object.hasOwn(regions, region)) throw Error("Invalid listing");
   const url = origin + "/items/" + slug + "?country=" + region + "&platform=all";
   const response = await fetch(url, {
     credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(18000),
-    headers: { "User-Agent": "StoreLens/1.5 (+https://github.com/FrankieJLyons/store-lens-data)" },
+    headers: { "User-Agent": "StoreLens/1.6 (+https://github.com/FrankieJLyons/store-lens-data)" },
   });
   if (response.status === 404) return null;
   if (!response.ok || new URL(response.url).origin !== origin) {
-    throw Error("Provider returned " + response.status + " for " + slug + "/" + region + ". Stopping.");
+    const error = Error("Provider returned " + response.status + " for " + slug + "/" + region + ". Stopping.");
+    const retry = response.headers.get("retry-after");
+    error.retryAt = Number(retry) ? Date.now() + Number(retry) * 1000 : Date.parse(retry);
+    error.status = response.status;
+    throw error;
   }
-  const html = await response.text();
+  return response.text();
+}
+
+async function getGame(title, slug, region, sku) {
+  const html = await fetchChart(slug, region);
+  if (!html) return null;
   const match = parse(html, { region, title, sku });
   if (!match || match.currency !== regions[region]) return null;
   const key = region + ":p:" + match.sku;
@@ -68,6 +77,8 @@ async function run(titles) {
 // Revisit only the curated public list. This never uses incoming reports as
 // URLs or lookup targets. Retain the last good date on a failure.
 async function refresh() {
+  const progress = "backfill/progress.json";
+  if (fs.existsSync(progress) && JSON.parse(fs.readFileSync(progress)).retryAt > Date.now()) return;
   const list = JSON.parse(fs.readFileSync(file, "utf8")).games;
   const items = new Map(list.map(g => [g.region + ":" + g.sku, g]));
   const due = list.filter(g => Date.now() - Date.parse(g.date) >= 3 * 86400000);
@@ -86,4 +97,4 @@ if (require.main === module) (process.argv[2] === "--refresh" ? refresh() : run(
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { getGame, save };
+module.exports = { getGame, save, fetchChart };

@@ -4,7 +4,7 @@ const { webcrypto } = require("node:crypto");
 const { subtle } = webcrypto;
 require("./snapshot.js");
 const { regions, pack, unpack, format } = StoreLensSnapshot;
-const { summarize } = require("./daily.cjs");
+const { regionalHistory } = require("./daily.cjs");
 const inbox = "https://store-lens-collector.frankiejlyons.chatgpt.site/api/inbox";
 const limit = 480000;
 
@@ -90,7 +90,7 @@ function feeds(votes) {
     const doc = decide(local, previous);
     const history = "history/" + region + ".json";
     if (fs.existsSync(history)) {
-      const observed = summarize(JSON.parse(fs.readFileSync(history, "utf8")));
+      const observed = regionalHistory(history, "backfill");
       if (observed.games.some(g => g.region !== region)) throw Error("Unexpected storefront");
       unpack(JSON.stringify(observed));
       doc.observed = observed;

@@ -31,14 +31,15 @@ globalThis.StoreLensData = (() => {
 
   // Each row is a calendar date, a chart annotation and one daily price per
   // retailer. Ignore gaps, never turn untracked days into zero-price days.
-  function summarize(rows, column, today, onSale) {
+  function summarize(rows, column, today, onSale, series) {
     const end = Math.floor(today / day);
     const history = new Map();
     for (const row of rows) {
       if (!Array.isArray(row) || !/^\d{4}-\d\d-\d\d$/.test(row[0])) continue;
       const date = Date.parse(row[0]) / day;
       const price = row[column];
-      if (date <= end && Number.isFinite(price) && price >= 0) history.set(date, price);
+      if (date <= end && Number.isFinite(price) && price >= 0 && price <= 1e9 &&
+        new Date(date * day).toISOString().startsWith(row[0])) history.set(date, price);
     }
 
     // Past sales are inferred from a drop followed by a rise. A price
@@ -53,6 +54,7 @@ globalThis.StoreLensData = (() => {
       if (date > end - 365) {
         days++;
         sum += price;
+        if (series) series.push([date, price]);
       }
     }
     const lastDate = dates.at(-1);
@@ -95,7 +97,7 @@ globalThis.StoreLensData = (() => {
     return offers;
   }
 
-  function prices(html, offer, today) {
+  function prices(html, offer, today, series, offers = []) {
     const source = html.match(/<script\b[^>]*\bid=["']price_history_data["'][^>]*>([^<]+)<\/script>/i);
     if (!source) return {};
     const { headers, data } = JSON.parse(source[1]);
@@ -104,15 +106,30 @@ globalThis.StoreLensData = (() => {
     headers.forEach((name, index) => {
       if (!/^PlayStation Store(?: \([^)]+\))?$/.test(name) || /physical|plus|subscription/i.test(name)) return;
       const systems = name.toLowerCase().match(/ps[45]/g)?.sort().join();
-      if (!systems || systems === platforms) columns.push(index + 2);
+      if (systems && systems !== platforms) return;
+      if (offers.some(other => other.sku !== offer.sku && (!systems ||
+          other.platform.match(/ps[45]/g).sort().join() === systems))) return;
+      columns.push(index + 2);
     });
     // Old, discontinued listings may share a header with the current one.
     if (columns.length > 1) {
       const current = columns.filter(i => Number.isFinite(data.at(-1)?.[i]));
       if (current.length !== 1) return {};
-      return summarize(data, current[0], today, offer.onSale);
+      return summarize(data, current[0], today, offer.onSale, series);
     }
-    return columns.length ? summarize(data, columns[0], today, offer.onSale) : {};
+    return columns.length ? summarize(data, columns[0], today, offer.onSale, series) : {};
+  }
+
+  function chart(html, region, skus, currency, today = Date.now()) {
+    const offers = offersFor(html, region);
+    const eligible = offers.filter(o => skus.includes(o.sku) && o.currency === currency);
+    const next = eligible.filter(o => o.platform.includes("ps5"));
+    const chosen = eligible.length === 1 ? eligible[0] : next.length === 1 ? next[0] : null;
+    if (!chosen) return null;
+    const series = [];
+    const summary = prices(html, chosen, today, series, offers);
+    if (series.length < 2) return null;
+    return {sku: chosen.sku, platform: chosen.platform, low: summary.low, series};
   }
 
   function parse(html, request, today = Date.now()) {
@@ -136,5 +153,5 @@ globalThis.StoreLensData = (() => {
     return result;
   }
 
-  return { candidates, parse, skuPattern, summarize };
+  return { candidates, parse, skuPattern, summarize, chart };
 })();

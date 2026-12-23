@@ -1,6 +1,11 @@
 name: Merge regional game data
 on:
   workflow_dispatch:
+    inputs:
+      check_history:
+        description: Run 35 price history checks before publishing
+        type: boolean
+        default: false
   schedule:
     - cron: "23 */6 * * *"
 permissions:
@@ -13,7 +18,7 @@ jobs:
   publish:
     if: github.repository == 'FrankieJLyons/store-lens-data' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Record public Store offers for one quarter of the regions
@@ -21,6 +26,17 @@ jobs:
         continue-on-error: true
         timeout-minutes: 23
         run: node daily.cjs
+      - name: Backfill up to 900 regional charts, resuming at the saved cursor
+        if: github.event_name == 'schedule' || inputs.check_history
+        id: charts
+        continue-on-error: true
+        timeout-minutes: 55
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            node backfill.cjs backfill 900
+          else
+            node backfill.cjs backfill 35
+          fi
       - name: Refresh up to 50 older public charts
         if: github.event_name == 'schedule'
         continue-on-error: true
@@ -33,9 +49,12 @@ jobs:
         run: node publish.cjs
       - name: Publish changed snapshots
         run: |
-          git add -- history/*.json starter.json regions/*.json store-lens.json
+          git add -- history/*.json backfill/*.json starter.json regions/*.json store-lens.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh regional game data"
           git push origin HEAD:main
+      - name: Signal a paused history job after saving progress
+        if: steps.charts.outcome == 'failure'
+        run: exit 1

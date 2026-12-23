@@ -60,24 +60,51 @@ function record(history, date, values) {
   return { region: history.region, dates, products };
 }
 
-function summarize(history, now = Date.now()) {
+function summarize(history, now = Date.now(), archive) {
   const { region, dates, products } = history;
-  const date = dates.at(-1), games = [];
-  if (!date || Date.parse(date) > now || now - Date.parse(date) > 7 * unit) return { format, games };
-  for (const [sku, [low, ...changes]] of Object.entries(products)) {
-    if (changes.at(-1)[1] == null) continue;
-    let sum = 0, days = 0, i = -1;
-    for (const d of dates) {
-      if (changes[i + 1]?.[0] <= d) i++;
-      const price = changes[i]?.[1];
-      if (price != null) { sum += price; days++; }
+  if (archive && archive.region !== region) throw Error("Unexpected archive country");
+  const date = dates.at(-1), games = [], end = Math.floor(now/unit);
+  const recent = date && Date.parse(date) <= now && now - Date.parse(date) <= 7*unit;
+  const extra = archive?.products || {};
+  const calendar = dates.map(d => Date.parse(d) / unit);
+  for (const sku of new Set([...Object.keys(products), ...Object.keys(extra)])) {
+    const [sale, ...changes] = products[sku] || [null];
+    const chart = extra[sku];
+    if (!chart && (!recent || changes.at(-1)?.[1] == null)) continue;
+    const prices = new Map();
+    if (chart) {
+      let prev = -1;
+      for (const [start, count, price] of chart.runs) {
+        if (!Number.isInteger(start) || start <= prev || !Number.isInteger(count) || count < 1 ||
+          count > 365 || !Number.isFinite(price) || price < 0 || price > 1e9) throw Error("Invalid price range");
+        prev = start + count - 1;
+        for (let d=Math.max(start,end-364); d<=Math.min(prev,end); d++) prices.set(d,price);
+      }
     }
-    // Never present a single Store quote as an average or infer a sale from it.
+    // Gaps in either calendar remain gaps. A direct Store observation wins
+    // an overlap and contributes only once to the trailing 365 UTC days.
+    let i = -1;
+    for (let j=0; j<dates.length && changes.length; j++) {
+      if (changes[i+1]?.[0] <= dates[j]) i++;
+      const price = changes[i]?.[1], d = calendar[j];
+      if (price != null && d > end-365 && d <= end) prices.set(d,price);
+    }
+    if (!prices.size) continue;
+    const days = prices.size, sum = [...prices.values()].reduce((a,b)=>a+b,0);
+    const low = sale == null ? chart?.low ?? null : chart?.low == null ? sale : Math.min(sale,chart.low);
     if (days < 2 && low == null) continue;
-    games.push({ region, sku, date, asOf: date, currency: regions[region],
-      platform: sku.includes("-PPSA") ? "ps5" : "ps4", average: days > 1 ? sum / days : null, days, low });
+    const asOf = day(Math.max(...prices.keys())*unit);
+    games.push({ region, sku, date: chart ? day(now) : date, asOf, currency: regions[region],
+      platform: chart?.platform || (sku.includes("-PPSA") ? "ps5" : "ps4"),
+      average: days > 1 ? sum / days : null, days, low, concept: chart?.id });
   }
   return { format, games };
+}
+
+function regionalHistory(file, directory, now = Date.now()) {
+  const history = JSON.parse(fs.readFileSync(file, "utf8"));
+  const archive = path.join(directory, path.basename(file));
+  return summarize(history, now, fs.existsSync(archive) ? JSON.parse(fs.readFileSync(archive,"utf8")) : undefined);
 }
 
 async function scan(locale, directory) {
@@ -120,4 +147,4 @@ async function main(directory) {
 }
 
 if (require.main === module) main(process.argv[2]).catch(e => { console.error(e.message); process.exitCode = 1; });
-module.exports = { sample, record, summarize, amount, scan };
+module.exports = { sample, record, summarize, amount, scan, regionalHistory };
