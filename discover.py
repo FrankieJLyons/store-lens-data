@@ -17,6 +17,7 @@ QUERIES = [
     'PSN precios historial', '"PlayStation Store" prezzi', '"PS Store" 価格 履歴',
     '"playstation store" prix historique', 'PSN Preisverlauf', 'PSN historia cen',
     'PSN prices database', '"playstation store" "prices" sqlite',
+    '"PlayStation Store" "CC0" price', '"PlayStation Store" "CC BY" prices',
 ]
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*")
 PRICE = re.compile(r"price|histor|sales?|discount|deals?|pre[cç]o|precio|psn|playstation|ps[-_]?store|ps[45]|oferta|prix|preis|価格", re.I)
@@ -46,18 +47,20 @@ def candidates(tree, locales):
         size = entry.get("size", 0)
         if entry["type"] != "blob" or not DATA.search(name) or EXCLUDE.search(name):
             continue
-        if size < 4096 or (size < 65536 and not PRICE.search(name)):
+        if size < 1024 or (size < 65536 and not PRICE.search(name)):
             continue
         tokens = set(re.findall(r"[a-z]{2}-[a-z]{2}", name.lower().replace("_", "-")))
         countries.update(loc.split("-")[1] for loc in locales if loc in tokens)
-        matches.append((bool(PRICE.search(name)), size, name))
-    return [p for _, _, p in sorted(matches, reverse=True)[:3]], len(matches), sorted(countries)
+        matches.append((bool(PRICE.search(name)), bool(re.search(r"\.(csv|tsv|json|jsonl|ndjson)$", name, re.I)), size, name))
+    return [row[-1] for row in sorted(matches, reverse=True)[:10]], len(matches), sorted(countries)
 
 
-def inspect_github(since, locales, limit):
+def inspect_github(since, locales, limit, quick=False):
     found, results, targeted = {}, [], defaultdict(set)
     queries = [(q, None) for q in QUERIES] + [(f'"store.playstation.com/{loc}/"', loc[-2:])
-                                            for loc in sorted(locales) if loc != "en-gb"]
+                                            for loc in sorted(locales)]
+    if quick:
+        queries = queries[:2]
     for query, country in queries:
         data = github("search/repositories", q=f"{query} in:readme size:>200 pushed:>={since} fork:false", per_page=100)
         for repo in data["items"]:
@@ -69,7 +72,8 @@ def inspect_github(since, locales, limit):
             found[name][1].add(query)
             if country:
                 targeted[name].add(country)
-        time.sleep(6.5)
+        if query != queries[-1][0]:
+            time.sleep(6.5)
     def rank(name):
         repo, hits = found[name]
         title = name.split("/")[1]
@@ -92,8 +96,17 @@ def inspect_github(since, locales, limit):
         inspected += 1
         files, count, hints = candidates(tree["tree"], locales)
         if count:
+            paths = {e["path"] for e in tree["tree"] if e["type"] == "blob" and e.get("size", 0) <= 65536}
+            declarations = sorted(paths.intersection({"datapackage.json", *(f + ".license" for f in files)}))
+            revision = None
+            if declarations:
+                # Resolve an immutable commit before the unauthenticated download job.
+                commit = github(f"repos/{name}/commits/{repo['default_branch']}")
+                if commit["commit"]["tree"]["sha"] == tree["sha"]:
+                    revision = commit["sha"]
             results.append(dict(source="github.com", name=name, license=(repo["license"] or {}).get("spdx_id"),
                                 updated=repo["pushed_at"][:10], files=files, count=count,
+                                declarations=declarations, revision=revision,
                                 regions=sorted(set(hints) | targeted[name])))
             print(name, count, "files", flush=True)
     return results, f"{len(found)} repositories found, {inspected} trees checked"
@@ -122,7 +135,7 @@ def catalog(host, since):
 
 def render(report):
     lines = ["# PlayStation Store archive search", "", report["date"] + " UTC", "",
-             "These are leads for review. A repository license may apply only to code. Verify rights, dates, currency, digital offers and exact Sony products before use.",
+             "The automated review checks dataset licenses, digital offers and regional Sony product IDs. A repository license alone cannot authorize an import.",
              "", "## Search results", ""]
     lines.extend(f"- {k} — {v}" for k, v in report["checks"].items())
     lines += ["", "## Countries", "", "Locale hints come from repository searches and data filenames. They do not establish coverage. Global files may contain additional countries.", ""]
@@ -142,13 +155,17 @@ def render(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("source-report"))
+    parser.add_argument("--quick", action="store_true", help="Short live check with two GitHub searches")
     parser.add_argument("--limit", type=int, default=75, choices=range(1, 151), metavar="1..150")
     args = parser.parse_args()
     coverage = ROOT / "coverage.json"
     if not coverage.exists():
         coverage = ROOT.parent / "extension/starter/coverage.json"
     regions = json.loads(coverage.read_text())
-    locales = [r["locale"] for r in regions.values()]
+    def target(code):
+        path = coverage.parent / "imports" / (code + ".json")
+        return not path.exists() or json.loads(path.read_text()).get("origin") == "Store Lens automated review"
+    locales = [r["locale"] for code, r in regions.items() if target(code)]
     today = datetime.now(timezone.utc).date()
     since = (today - timedelta(days=365)).isoformat()
     report = dict(date=today.isoformat(), regions=sorted(regions), candidates=[], checks={})
@@ -156,7 +173,7 @@ def main():
     failures = 0
     for host in ("www.kaggle.com/datasets", "huggingface.co/datasets", "github.com"):
         try:
-            rows, message = inspect_github(since, locales, args.limit) if host == "github.com" else catalog(host, since)
+            rows, message = inspect_github(since, locales, args.limit, args.quick) if host == "github.com" else catalog(host, since)
             report["candidates"].extend(rows)
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             message = f"Incomplete scan ({type(error).__name__})"
