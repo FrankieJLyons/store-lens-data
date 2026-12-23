@@ -1,6 +1,16 @@
 # Store Lens regional game data
 
-Store Lens publishes community reports of PlayStation Store price summaries and Metascores in 35 countries. It is an independent project. Coverage depends on voluntary submissions. Check the current offer and edition on the Store before buying.
+Store Lens publishes PlayStation Store price summaries and Metascores in 35 countries. Public Store checks and a starter set of price charts work independently of voluntary reports. Check the current offer and edition on the Store before buying.
+
+## What is included
+
+Store Lens 1.5 bundles a regional index of [Browse](https://store.playstation.com/en-gb/pages/browse) so a new install can sort the default grid locally. Searches, filters and other categories still need Store requests. Missing values sort last. See [coverage by country](coverage.json) for the release snapshot. Each game counts once per storefront where it appears.
+
+- [Starter data](starter.json) contains price statistics derived from public [Deku Deals charts](https://www.dekudeals.com/items/elden-ring) for a selection of games. The region, currency and digital product ID must match. A scheduled run checks up to 50 older charts. An unavailable chart keeps its original date.
+- [Archived ratings](ratings.json) maps Store concept IDs to a Metascore and reviewed platform. The October 2025 [StadynR dataset](https://github.com/StadynR/metacritic-reviews-dataset) is used under the [MIT license](SOURCES.txt). Scores are matched by normalized game name with a preference for PS5 over PS4. Translations are linked by concept ID. Bundled price charts can supply newer scores.
+- [Daily observations](history) record public Store prices for listings with one identifiable PS4 or PS5 product. Scheduled runs divide the 35 countries into four groups, targeting one scan per country daily. A failed scan contributes no data. Each country file contains a calendar of successful scans and, for each SKU, the lowest observed discount followed by dated price changes. A null price indicates a gap.
+
+Each regional feed has a `games` list for recent charts and user reports. A separate `observed` snapshot contains Store averages after two recorded days and sale lows from explicitly marked discounts. Only observed dates in the last year count toward the average. Coverage grows over time. One current price cannot establish a year's average or a previous sale. These checks use public game data and run without browser profiles.
 
 ## Optional sharing
 
@@ -20,4 +30,4 @@ The extension encrypts each batch before sending it to the [submission service](
 
 Network providers receive ordinary connection information such as IP addresses. The service uses a daily code derived from the network address for rate limiting when available. Only the publisher can read the queued envelopes. The service expires envelopes after 48 hours and removes them on subsequent uploads or publisher reads. Maintainers control the decryption workflow. The public data contains no account names. Game selections can reveal interests, especially in small pools. Records can remain in repository history. Share only information you have permission to publish.
 
-[GitHub Actions](https://github.com/FrankieJLyons/store-lens-data/actions/workflows/publish.yml) checks for updates every six hours. It validates reports and keeps the newest date for each country and product ID. For conflicting same-day reports, the most common exact observation wins. Ties leave the previous result unchanged. One uncontested report can be published. Reports are not independently verified. Records age out of the current feed after seven days. The combined legacy feed is limited to 60,000 recent records. Use regional files for full coverage.
+[GitHub Actions](https://github.com/FrankieJLyons/store-lens-data/actions/workflows/publish.yml) checks for updates every six hours. It validates reports and keeps the newest date for each country and product ID. A curated chart wins a same-day tie with reports. Among conflicting reports, the most common exact observation wins. Ties leave the previous result unchanged. One uncontested report can be published. Reports are not independently verified. Records age out of the current feed after seven days. The combined legacy feed is limited to 60,000 recent records. Use regional files for full coverage.

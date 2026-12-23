@@ -13,9 +13,19 @@ jobs:
   publish:
     if: github.repository == 'FrankieJLyons/store-lens-data' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Record public Store offers for one quarter of the regions
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        timeout-minutes: 23
+        run: node daily.cjs
+      - name: Refresh up to 50 older public charts
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node seed.cjs --refresh
       - name: Validate encrypted contributions and refresh feeds
         env:
           SUBMISSION_KEY: ${{ secrets.SUBMISSION_KEY }}
@@ -23,7 +33,7 @@ jobs:
         run: node publish.cjs
       - name: Publish changed snapshots
         run: |
-          git add -- regions/*.json store-lens.json
+          git add -- history/*.json starter.json regions/*.json store-lens.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

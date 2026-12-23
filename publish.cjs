@@ -4,6 +4,7 @@ const { webcrypto } = require("node:crypto");
 const { subtle } = webcrypto;
 require("./snapshot.js");
 const { regions, pack, unpack, format } = StoreLensSnapshot;
+const { summarize } = require("./daily.cjs");
 const inbox = "https://store-lens-collector.frankiejlyons.chatgpt.site/api/inbox";
 const limit = 480000;
 
@@ -73,6 +74,35 @@ async function* submissions() {
   throw Error("Inbox page limit exceeded.");
 }
 
+function feeds(votes) {
+  const baseline = unpack(fs.readFileSync("starter.json", "utf8"));
+  fs.mkdirSync("regions", { recursive: true });
+  const global = [];
+  for (const region of Object.keys(regions)) {
+    const path = "regions/" + region + ".json";
+    const previous = fs.existsSync(path) ? unpack(fs.readFileSync(path, "utf8")) : new Map();
+    const local = new Map([...votes].filter(([key]) => key.startsWith(region + ":")));
+    for (const [key, record] of baseline) {
+      if (!key.startsWith(region + ":") || previous.get(key)?.checkedAt > record.checkedAt) continue;
+      previous.set(key, record);
+      if (local.get(key)?.at <= record.checkedAt) local.delete(key);
+    }
+    const doc = decide(local, previous);
+    const history = "history/" + region + ".json";
+    if (fs.existsSync(history)) {
+      const observed = summarize(JSON.parse(fs.readFileSync(history, "utf8")));
+      if (observed.games.some(g => g.region !== region)) throw Error("Unexpected storefront");
+      unpack(JSON.stringify(observed));
+      doc.observed = observed;
+    }
+    fs.writeFileSync(path, JSON.stringify(doc) + "\n");
+    global.push(...doc.games);
+  }
+  global.sort((a, b) => b.date.localeCompare(a.date));
+  fs.writeFileSync("store-lens.json", JSON.stringify({ format, games: global.slice(0, 60000) }) + "\n");
+  return global.length;
+}
+
 async function main() {
   const privateKey = await subtle.importKey("pkcs8", Buffer.from(process.env.SUBMISSION_KEY, "base64"),
     { name: "RSA-OAEP", hash: "SHA-256" }, false, ["unwrapKey"]);
@@ -89,24 +119,11 @@ async function main() {
       accepted++;
     } catch { rejected++; }
   }
-  fs.mkdirSync("regions", { recursive: true });
-  const global = [];
-  for (const region of Object.keys(regions)) {
-    const path = "regions/" + region + ".json";
-    const previous = fs.existsSync(path) ? unpack(fs.readFileSync(path, "utf8")) : new Map();
-    const local = new Map([...votes].filter(([key]) => key.startsWith(region + ":")));
-    const doc = decide(local, previous);
-    fs.writeFileSync(path, JSON.stringify(doc) + "\n");
-    global.push(...doc.games);
-  }
-  // Old clients have a 60,000 record ceiling. Regional feeds are independent.
-  global.sort((a, b) => b.date.localeCompare(a.date));
-  fs.writeFileSync("store-lens.json", JSON.stringify({ format, games: global.slice(0, 60000) }) + "\n");
-  console.log(accepted + " submissions accepted, " + rejected + " rejected, " + global.length + " regional records.");
+  console.log(accepted + " submissions accepted, " + rejected + " rejected, " + feeds(votes) + " regional records.");
 }
 
 if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { collect, decide, decrypt };
+module.exports = { collect, decide, decrypt, feeds };
