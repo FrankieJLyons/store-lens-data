@@ -19,7 +19,8 @@ jobs:
       - name: Validate encrypted contributions and refresh feeds
         env:
           SUBMISSION_KEY: ${{ secrets.SUBMISSION_KEY }}
-          GH_TOKEN: ${{ github.token }}
+          COLLECTOR_ORIGIN: ${{ secrets.COLLECTOR_ORIGIN }}
+          COLLECTOR_READER: ${{ secrets.COLLECTOR_READER }}
         run: node publish.cjs
       - name: Publish changed snapshots
         run: |
