@@ -29,6 +29,11 @@ https://leonidalab.com/data/price-index/
 https://leonidalab.com/data/gta6-price-index.csv
 691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
 
+AU — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+5768b17214edbb941875ec787124312b8151cea147b1d092af2449bb41223e1d
+
 BE — Leonida Bay — CC BY 4.0
 https://leonidabay.com/en/open-data
 https://leonidabay.com/datos/precios.csv
@@ -53,6 +58,11 @@ CA — Leonida Lab — CC BY 4.0
 https://leonidalab.com/data/price-index/
 https://leonidalab.com/data/gta6-price-index.csv
 691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+CA — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+5768b17214edbb941875ec787124312b8151cea147b1d092af2449bb41223e1d
 
 CH — Leonida Bay — CC BY 4.0
 https://leonidabay.com/en/open-data
@@ -148,6 +158,11 @@ JP — Leonida Lab — CC BY 4.0
 https://leonidalab.com/data/price-index/
 https://leonidalab.com/data/gta6-price-index.csv
 691cd2ae238922afbc415f4207a5f8246b98c3e3b3e074d4d979bb3814282d99
+
+JP — HonestlyRanked — CC BY 4.0
+https://www.honestlyranked.com/data/
+https://www.honestlyranked.com/data/playstation-prices-by-country.csv
+5768b17214edbb941875ec787124312b8151cea147b1d092af2449bb41223e1d
 
 LU — Leonida Bay — CC BY 4.0
 https://leonidabay.com/en/open-data
