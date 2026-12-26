@@ -1,9 +1,9 @@
 # Automated archive review
 
-2026-12-25 UTC
+2026-12-26 UTC
 
-Reviewed 11 candidates for 26 storefronts.
-36 new dated prices across 3 storefronts.
+Reviewed 15 candidates for 26 storefronts.
+0 new dated prices across 0 storefronts.
 
 Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.
 
@@ -12,9 +12,9 @@ Only automatic imports appear here. See [the review rules](../README.md#how-new-
 | Country | Products in automatic imports | New dated prices |
 |---|---:|---:|
 | AT | 1 | 0 |
-| AU | 19 | 13 |
+| AU | 19 | 0 |
 | BE | 1 | 0 |
-| CA | 19 | 13 |
+| CA | 19 | 0 |
 | CH | 1 | 0 |
 | CY | 1 | 0 |
 | CZ | 1 | 0 |
@@ -23,7 +23,7 @@ Only automatic imports appear here. See [the review rules](../README.md#how-new-
 | GR | 1 | 0 |
 | HR | 1 | 0 |
 | IE | 1 | 0 |
-| JP | 13 | 10 |
+| JP | 13 | 0 |
 | LU | 1 | 0 |
 | MT | 1 | 0 |
 | MX | 1 | 0 |
@@ -42,7 +42,7 @@ Only automatic imports appear here. See [the review rules](../README.md#how-new-
 
 These counts precede product verification. Leonida Lab only confirms the standard edition list price. Its export contributes no observation date.
 
-- [HonestlyRanked](https://www.honestlyranked.com/data/) — 346 target rows
+- [HonestlyRanked](https://www.honestlyranked.com/data/) — unavailable or skipped
 - [Leonida Bay](https://leonidabay.com/en/open-data) — 26 target rows
 - [Leonida Lab](https://leonidalab.com/data/price-index/) — 26 target rows
 
@@ -52,16 +52,18 @@ One file can have different outcomes in each country. The existing regional impo
 
 | Dataset | Country | Result | Confirmed products | New dates |
 |---|---|---|---:|---:|
-| [pillao/video-game-prices-by-region-stores-vs-resellers](https://www.kaggle.com/datasets/pillao/video-game-prices-by-region-stores-vs-resellers) |  | Already handled separately |  |  |
-| [gocdkey-nl/dutch-video-game-prices-nl](https://huggingface.co/datasets/gocdkey-nl/dutch-video-game-prices-nl) |  | Already handled separately |  |  |
-| [fjmartinez0/ps5_games_tracker](https://github.com/fjmartinez0/ps5_games_tracker) |  | No qualifying data license for the selected files |  |  |
-| [sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project](https://github.com/sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project) |  | No qualifying data license for the selected files |  |  |
-| [Furkan5E/GamePrice-Index](https://github.com/Furkan5E/GamePrice-Index) |  | Already handled separately |  |  |
+| [10.5281/zenodo.25168056](https://doi.org/10.5281/zenodo.25168056) |  | Already handled separately |  |  |
+| [10.5281/zenodo.24730734](https://doi.org/10.5281/zenodo.24730734) |  | Already handled separately |  |  |
+| [10.5281/zenodo.24663968](https://doi.org/10.5281/zenodo.24663968) |  | Could not confirm a PlayStation Store offer |  |  |
+| [10.5281/zenodo.23320262](https://doi.org/10.5281/zenodo.23320262) |  | Unsupported or missing dataset license |  |  |
+| [10.5281/zenodo.23069190](https://doi.org/10.5281/zenodo.23069190) |  | No supported price file |  |  |
+| [10.5281/zenodo.20943284](https://doi.org/10.5281/zenodo.20943284) |  | Unsupported or missing dataset license |  |  |
+| [jomarie04/playstation_gadgets_evolution](https://huggingface.co/datasets/jomarie04/playstation_gadgets_evolution) |  | Unsupported or missing dataset license |  |  |
+| [IgorGarciaCosta/PSN-Price-Tracker](https://github.com/IgorGarciaCosta/PSN-Price-Tracker) |  | No qualifying data license for the selected files |  |  |
+| [BlasterAlex/pricestation-bot](https://github.com/BlasterAlex/pricestation-bot) |  | No qualifying data license for the selected files |  |  |
 | [NoronKasher/game-price-il](https://github.com/NoronKasher/game-price-il) |  | No qualifying data license for the selected files |  |  |
-| [durcak-jindrich/price_scrape](https://github.com/durcak-jindrich/price_scrape) |  | No qualifying data license for the selected files |  |  |
-| [Neil4bb/re-match](https://github.com/Neil4bb/re-match) |  | No qualifying data license for the selected files |  |  |
-| [gabcastrobat/Rep4.1](https://github.com/gabcastrobat/Rep4.1) |  | No qualifying data license for the selected files |  |  |
-| [harshthakkr/game-hub](https://github.com/harshthakkr/game-hub) |  | No qualifying data license for the selected files |  |  |
-| [data/playstation-prices-by-country.csv](https://www.honestlyranked.com/data/playstation-prices-by-country.csv) | JP | accepted | 10 | 10 |
-| [data/playstation-prices-by-country.csv](https://www.honestlyranked.com/data/playstation-prices-by-country.csv) | CA | accepted | 13 | 13 |
-| [data/playstation-prices-by-country.csv](https://www.honestlyranked.com/data/playstation-prices-by-country.csv) | AU | accepted | 13 | 13 |
+| [harinivasanc2000/django-game-price-tracker](https://github.com/harinivasanc2000/django-game-price-tracker) |  | No qualifying data license for the selected files |  |  |
+| [hoffjager/databases](https://github.com/hoffjager/databases) |  | No qualifying data license for the selected files |  |  |
+| [flamelx/web-ai_news](https://github.com/flamelx/web-ai_news) |  | No qualifying data license for the selected files |  |  |
+| [nemakinkr/playsputnik](https://github.com/nemakinkr/playsputnik) |  | No qualifying data license for the selected files |  |  |
+| [Sahibjot01/ignite-next-](https://github.com/Sahibjot01/ignite-next-) |  | No qualifying data license for the selected files |  |  |
