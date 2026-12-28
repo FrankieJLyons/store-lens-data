@@ -1,8 +1,8 @@
 # Automated archive review
 
-2026-12-27 UTC
+2026-12-28 UTC
 
-Reviewed 11 candidates for 26 storefronts.
+Reviewed 20 candidates for 26 storefronts.
 0 new dated prices across 0 storefronts.
 
 Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.
@@ -42,7 +42,7 @@ Only automatic imports appear here. See [the review rules](../README.md#how-new-
 
 These counts precede product verification. Leonida Lab only confirms the standard edition list price. Its export contributes no observation date.
 
-- [HonestlyRanked](https://www.honestlyranked.com/data/) — 349 target rows
+- [HonestlyRanked](https://www.honestlyranked.com/data/) — 346 target rows
 - [Leonida Bay](https://leonidabay.com/en/open-data) — 26 target rows
 - [Leonida Lab](https://leonidalab.com/data/price-index/) — 26 target rows
 
@@ -53,13 +53,22 @@ One file can have different outcomes in each country. The existing regional impo
 | Dataset | Country | Result | Confirmed products | New dates |
 |---|---|---|---:|---:|
 | [10.5281/zenodo.25168056](https://doi.org/10.5281/zenodo.25168056) |  | Already handled separately |  |  |
-| [10.5281/zenodo.24663968](https://doi.org/10.5281/zenodo.24663968) |  | source unavailable |  |  |
+| [10.5281/zenodo.24730734](https://doi.org/10.5281/zenodo.24730734) |  | Already handled separately |  |  |
+| [10.5281/zenodo.24663968](https://doi.org/10.5281/zenodo.24663968) |  | Could not confirm a PlayStation Store offer |  |  |
 | [10.5281/zenodo.24379996](https://doi.org/10.5281/zenodo.24379996) |  | Could not confirm a PlayStation Store offer |  |  |
+| [10.5281/zenodo.24137895](https://doi.org/10.5281/zenodo.24137895) |  | Already handled separately |  |  |
 | [10.5281/zenodo.23320262](https://doi.org/10.5281/zenodo.23320262) |  | Unsupported or missing dataset license |  |  |
-| [10.5281/zenodo.23069190](https://doi.org/10.5281/zenodo.23069190) |  | queued for rotation |  |  |
 | [10.5281/zenodo.20943284](https://doi.org/10.5281/zenodo.20943284) |  | Unsupported or missing dataset license |  |  |
-| [pablosheshkovic/russia-digital-prices-ai-playstation-steam](https://www.kaggle.com/datasets/pablosheshkovic/russia-digital-prices-ai-playstation-steam) |  | Could not confirm a PlayStation Store offer |  |  |
-| [akiranakamura/psn](https://huggingface.co/datasets/akiranakamura/psn) |  | Unsupported or missing dataset license |  |  |
+| [gocdkeynl/dutch-video-game-prices-2026-ps5switchxboxpc](https://www.kaggle.com/datasets/gocdkeynl/dutch-video-game-prices-2026-ps5switchxboxpc) |  | Already handled separately |  |  |
+| [damianooi/resident-evil-ps5-sales-and-market-data](https://www.kaggle.com/datasets/damianooi/resident-evil-ps5-sales-and-market-data) |  | No supported price file |  |  |
 | [IgorGarciaCosta/PSN-Price-Tracker](https://github.com/IgorGarciaCosta/PSN-Price-Tracker) |  | No qualifying data license for the selected files |  |  |
-| [Ahmed-Saleh-DSV/VAS-PSN](https://github.com/Ahmed-Saleh-DSV/VAS-PSN) |  | No qualifying data license for the selected files |  |  |
-| [imbbloh/ps-prices](https://github.com/imbbloh/ps-prices) |  | No qualifying data license for the selected files |  |  |
+| [alegauss/ps5-coop-local](https://github.com/alegauss/ps5-coop-local) |  | No qualifying data license for the selected files |  |  |
+| [maysaleba/playstation-catalog](https://github.com/maysaleba/playstation-catalog) |  | No qualifying data license for the selected files |  |  |
+| [noobtrainer23/ps5-simulator](https://github.com/noobtrainer23/ps5-simulator) |  | No qualifying data license for the selected files |  |  |
+| [sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project](https://github.com/sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project) |  | No qualifying data license for the selected files |  |  |
+| [Furkan5E/GamePrice-Index](https://github.com/Furkan5E/GamePrice-Index) |  | Already handled separately |  |  |
+| [omarhosam237/Predict-PS5-Game-Rating](https://github.com/omarhosam237/Predict-PS5-Game-Rating) |  | No qualifying data license for the selected files |  |  |
+| [NoronKasher/game-price-il](https://github.com/NoronKasher/game-price-il) |  | No qualifying data license for the selected files |  |  |
+| [ndroger1/loot-box-odds-audit](https://github.com/ndroger1/loot-box-odds-audit) |  | No qualifying data license for the selected files |  |  |
+| [AlexT09/DashAppGamming](https://github.com/AlexT09/DashAppGamming) |  | No qualifying data license for the selected files |  |  |
+| [AmanNegi27/GameMatchAI](https://github.com/AmanNegi27/GameMatchAI) |  | No qualifying data license for the selected files |  |  |
