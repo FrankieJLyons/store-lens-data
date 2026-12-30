@@ -1,8 +1,8 @@
 # Automated archive review
 
-2026-12-29 UTC
+2026-12-30 UTC
 
-Reviewed 14 candidates for 26 storefronts.
+Reviewed 16 candidates for 26 storefronts.
 0 new dated prices across 0 storefronts.
 
 Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.
@@ -52,17 +52,19 @@ One file can have different outcomes in each country. The existing regional impo
 
 | Dataset | Country | Result | Confirmed products | New dates |
 |---|---|---|---:|---:|
-| [pillao/video-game-prices-by-region-stores-vs-resellers](https://www.kaggle.com/datasets/pillao/video-game-prices-by-region-stores-vs-resellers) |  | Already handled separately |  |  |
-| [gameplug/video-game-key-prices-and-regions](https://www.kaggle.com/datasets/gameplug/video-game-key-prices-and-regions) |  | Could not confirm a PlayStation Store offer |  |  |
-| [gocdkey-nl/dutch-video-game-prices-nl](https://huggingface.co/datasets/gocdkey-nl/dutch-video-game-prices-nl) |  | Already handled separately |  |  |
-| [gameplug/video-game-key-prices-and-regions](https://huggingface.co/datasets/gameplug/video-game-key-prices-and-regions) |  | missing or custom credit |  |  |
-| [FrankieJLyons/ps-store-lens](https://github.com/FrankieJLyons/ps-store-lens) |  | No qualifying data license for the selected files |  |  |
-| [imbbloh/ps-prices](https://github.com/imbbloh/ps-prices) |  | No qualifying data license for the selected files |  |  |
-| [ramzi-bouzaiene/ps4-deals-telegram-bot](https://github.com/ramzi-bouzaiene/ps4-deals-telegram-bot) |  | No qualifying data license for the selected files |  |  |
-| [rfim/nexus-playstation-partners](https://github.com/rfim/nexus-playstation-partners) |  | No qualifying data license for the selected files |  |  |
-| [BlasterAlex/pricestation-bot](https://github.com/BlasterAlex/pricestation-bot) |  | No qualifying data license for the selected files |  |  |
+| [10.5281/zenodo.25168056](https://doi.org/10.5281/zenodo.25168056) |  | Already handled separately |  |  |
+| [10.5281/zenodo.24730734](https://doi.org/10.5281/zenodo.24730734) |  | Already handled separately |  |  |
+| [10.5281/zenodo.24663968](https://doi.org/10.5281/zenodo.24663968) |  | Could not confirm a PlayStation Store offer |  |  |
+| [10.5281/zenodo.24379996](https://doi.org/10.5281/zenodo.24379996) |  | Could not confirm a PlayStation Store offer |  |  |
+| [10.5281/zenodo.24137895](https://doi.org/10.5281/zenodo.24137895) |  | Already handled separately |  |  |
+| [10.5281/zenodo.23320262](https://doi.org/10.5281/zenodo.23320262) |  | Unsupported or missing dataset license |  |  |
+| [10.5281/zenodo.20943284](https://doi.org/10.5281/zenodo.20943284) |  | Unsupported or missing dataset license |  |  |
+| [jomarie04/playstation_gadgets_evolution](https://huggingface.co/datasets/jomarie04/playstation_gadgets_evolution) |  | Unsupported or missing dataset license |  |  |
+| [fjmartinez0/ps5_games_tracker](https://github.com/fjmartinez0/ps5_games_tracker) |  | No qualifying data license for the selected files |  |  |
+| [sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project](https://github.com/sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project) |  | No qualifying data license for the selected files |  |  |
+| [Furkan5E/GamePrice-Index](https://github.com/Furkan5E/GamePrice-Index) |  | Already handled separately |  |  |
+| [NoronKasher/game-price-il](https://github.com/NoronKasher/game-price-il) |  | No qualifying data license for the selected files |  |  |
+| [durcak-jindrich/price_scrape](https://github.com/durcak-jindrich/price_scrape) |  | No qualifying data license for the selected files |  |  |
 | [Adityasharma3010/game-deal-alerts](https://github.com/Adityasharma3010/game-deal-alerts) |  | No qualifying data license for the selected files |  |  |
+| [NiklasHeneka/GameTracker](https://github.com/NiklasHeneka/GameTracker) |  | No qualifying data license for the selected files |  |  |
 | [climb0516/game-deals](https://github.com/climb0516/game-deals) |  | No qualifying data license for the selected files |  |  |
-| [nick-choudhary/dealsdrop](https://github.com/nick-choudhary/dealsdrop) |  | No qualifying data license for the selected files |  |  |
-| [wwwescape/VideoGameTrackarr](https://github.com/wwwescape/VideoGameTrackarr) |  | No qualifying data license for the selected files |  |  |
-| [0xNagato/game-compare-ingest](https://github.com/0xNagato/game-compare-ingest) |  | No qualifying data license for the selected files |  |  |
