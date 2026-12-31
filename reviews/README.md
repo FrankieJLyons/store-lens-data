@@ -1,8 +1,8 @@
 # Automated archive review
 
-2026-12-30 UTC
+2026-12-31 UTC
 
-Reviewed 16 candidates for 26 storefronts.
+Reviewed 19 candidates for 26 storefronts.
 0 new dated prices across 0 storefronts.
 
 Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.
@@ -59,12 +59,15 @@ One file can have different outcomes in each country. The existing regional impo
 | [10.5281/zenodo.24137895](https://doi.org/10.5281/zenodo.24137895) |  | Already handled separately |  |  |
 | [10.5281/zenodo.23320262](https://doi.org/10.5281/zenodo.23320262) |  | Unsupported or missing dataset license |  |  |
 | [10.5281/zenodo.20943284](https://doi.org/10.5281/zenodo.20943284) |  | Unsupported or missing dataset license |  |  |
-| [jomarie04/playstation_gadgets_evolution](https://huggingface.co/datasets/jomarie04/playstation_gadgets_evolution) |  | Unsupported or missing dataset license |  |  |
-| [fjmartinez0/ps5_games_tracker](https://github.com/fjmartinez0/ps5_games_tracker) |  | No qualifying data license for the selected files |  |  |
-| [sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project](https://github.com/sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project) |  | No qualifying data license for the selected files |  |  |
-| [Furkan5E/GamePrice-Index](https://github.com/Furkan5E/GamePrice-Index) |  | Already handled separately |  |  |
+| [pablosheshkovic/russia-digital-prices-ai-playstation-steam](https://www.kaggle.com/datasets/pablosheshkovic/russia-digital-prices-ai-playstation-steam) |  | Could not confirm a PlayStation Store offer |  |  |
+| [akiranakamura/psn](https://huggingface.co/datasets/akiranakamura/psn) |  | Unsupported or missing dataset license |  |  |
+| [IgorGarciaCosta/PSN-Price-Tracker](https://github.com/IgorGarciaCosta/PSN-Price-Tracker) |  | No qualifying data license for the selected files |  |  |
+| [DataGusIT/PSNStoreAnalytics](https://github.com/DataGusIT/PSNStoreAnalytics) |  | Already handled separately |  |  |
+| [BlasterAlex/pricestation-bot](https://github.com/BlasterAlex/pricestation-bot) |  | No qualifying data license for the selected files |  |  |
 | [NoronKasher/game-price-il](https://github.com/NoronKasher/game-price-il) |  | No qualifying data license for the selected files |  |  |
-| [durcak-jindrich/price_scrape](https://github.com/durcak-jindrich/price_scrape) |  | No qualifying data license for the selected files |  |  |
-| [Adityasharma3010/game-deal-alerts](https://github.com/Adityasharma3010/game-deal-alerts) |  | No qualifying data license for the selected files |  |  |
-| [NiklasHeneka/GameTracker](https://github.com/NiklasHeneka/GameTracker) |  | No qualifying data license for the selected files |  |  |
-| [climb0516/game-deals](https://github.com/climb0516/game-deals) |  | No qualifying data license for the selected files |  |  |
+| [harinivasanc2000/django-game-price-tracker](https://github.com/harinivasanc2000/django-game-price-tracker) |  | No qualifying data license for the selected files |  |  |
+| [ArthurResendeC/Zerometro](https://github.com/ArthurResendeC/Zerometro) |  | No qualifying data license for the selected files |  |  |
+| [Control-Critic/Constrol](https://github.com/Control-Critic/Constrol) |  | No qualifying data license for the selected files |  |  |
+| [juliocesarcoutinhodev/trophix-platform](https://github.com/juliocesarcoutinhodev/trophix-platform) |  | No qualifying data license for the selected files |  |  |
+| [luisdfcalazans-dot/tcl-55c6k-monitor](https://github.com/luisdfcalazans-dot/tcl-55c6k-monitor) |  | No qualifying data license for the selected files |  |  |
+| [nemakinkr/playsputnik](https://github.com/nemakinkr/playsputnik) |  | No qualifying data license for the selected files |  |  |
