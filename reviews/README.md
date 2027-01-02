@@ -1,8 +1,8 @@
 # Automated archive review
 
-2027-01-01 UTC
+2027-01-02 UTC
 
-Reviewed 15 candidates for 26 storefronts.
+Reviewed 23 candidates for 26 storefronts.
 0 new dated prices across 0 storefronts.
 
 Only automatic imports appear here. See [the review rules](../README.md#how-new-sources-qualify) and [all regional feeds](../regions) for the other sources.
@@ -59,11 +59,19 @@ One file can have different outcomes in each country. The existing regional impo
 | [10.5281/zenodo.24137895](https://doi.org/10.5281/zenodo.24137895) |  | Already handled separately |  |  |
 | [10.5281/zenodo.23320262](https://doi.org/10.5281/zenodo.23320262) |  | Unsupported or missing dataset license |  |  |
 | [10.5281/zenodo.20943284](https://doi.org/10.5281/zenodo.20943284) |  | Unsupported or missing dataset license |  |  |
-| [gocdkeynl/dutch-video-game-prices-2026-ps5switchxboxpc](https://www.kaggle.com/datasets/gocdkeynl/dutch-video-game-prices-2026-ps5switchxboxpc) |  | Already handled separately |  |  |
-| [damianooi/resident-evil-ps5-sales-and-market-data](https://www.kaggle.com/datasets/damianooi/resident-evil-ps5-sales-and-market-data) |  | No supported price file |  |  |
-| [imbbloh/ps-prices](https://github.com/imbbloh/ps-prices) |  | No qualifying data license for the selected files |  |  |
-| [Naivelk/ps5Plus](https://github.com/Naivelk/ps5Plus) |  | No qualifying data license for the selected files |  |  |
-| [Almucero/Proyecto-Intermodular](https://github.com/Almucero/Proyecto-Intermodular) |  | No qualifying data license for the selected files |  |  |
-| [KevinPlucci/ps3-collection](https://github.com/KevinPlucci/ps3-collection) |  | No qualifying data license for the selected files |  |  |
-| [Mariioogrciia/paragon](https://github.com/Mariioogrciia/paragon) |  | No qualifying data license for the selected files |  |  |
-| [alejandrosanch3z010-ui/malafama-games](https://github.com/alejandrosanch3z010-ui/malafama-games) |  | No qualifying data license for the selected files |  |  |
+| [pillao/video-game-prices-by-region-stores-vs-resellers](https://www.kaggle.com/datasets/pillao/video-game-prices-by-region-stores-vs-resellers) |  | Already handled separately |  |  |
+| [gameplug/video-game-key-prices-and-regions](https://www.kaggle.com/datasets/gameplug/video-game-key-prices-and-regions) |  | Could not confirm a PlayStation Store offer |  |  |
+| [gocdkey-nl/dutch-video-game-prices-nl](https://huggingface.co/datasets/gocdkey-nl/dutch-video-game-prices-nl) |  | Already handled separately |  |  |
+| [gameplug/video-game-key-prices-and-regions](https://huggingface.co/datasets/gameplug/video-game-key-prices-and-regions) |  | missing or custom credit |  |  |
+| [alegauss/ps5-coop-local](https://github.com/alegauss/ps5-coop-local) |  | No qualifying data license for the selected files |  |  |
+| [noobtrainer23/ps5-simulator](https://github.com/noobtrainer23/ps5-simulator) |  | No qualifying data license for the selected files |  |  |
+| [sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project](https://github.com/sebastien-chopin-dev/alyra-ia-psstore-machine-learning-project) |  | No qualifying data license for the selected files |  |  |
+| [maysaleba/playstation-catalog](https://github.com/maysaleba/playstation-catalog) |  | No qualifying data license for the selected files |  |  |
+| [omarhosam237/Predict-PS5-Game-Rating](https://github.com/omarhosam237/Predict-PS5-Game-Rating) |  | No qualifying data license for the selected files |  |  |
+| [Furkan5E/GamePrice-Index](https://github.com/Furkan5E/GamePrice-Index) |  | Already handled separately |  |  |
+| [EdmundTetteh23/Tableau-GTA-V-Sales-Dashboard](https://github.com/EdmundTetteh23/Tableau-GTA-V-Sales-Dashboard) |  | No qualifying data license for the selected files |  |  |
+| [aphd87/game-sales-lab-app](https://github.com/aphd87/game-sales-lab-app) |  | No qualifying data license for the selected files |  |  |
+| [zh19jiax/Video-Game-ML](https://github.com/zh19jiax/Video-Game-ML) |  | No qualifying data license for the selected files |  |  |
+| [TerexitariusStomp/free-api-catalog](https://github.com/TerexitariusStomp/free-api-catalog) |  | No qualifying data license for the selected files |  |  |
+| [lunanane/media-artworks-citation-database](https://github.com/lunanane/media-artworks-citation-database) |  | No qualifying data license for the selected files |  |  |
+| [Crawlora-org/crawlora-skills](https://github.com/Crawlora-org/crawlora-skills) |  | No qualifying data license for the selected files |  |  |
